@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité · Weavit</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="en/privacy.html">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="./"><img src="logo.svg" alt="">Weavit</a>
+    <nav class="lang"><a href="en/privacy.html" hreflang="en">English</a></nav>
+  </header>
+  <h1>Politique de confidentialité</h1>
+  <p class="updated">Version 1 · en vigueur le 19 décembre 2026</p>
+
+  <div class="card">
+    <strong>En bref :</strong> Weavit n'a ni serveur ni compte. Vos voyages sont enregistrés sur votre téléphone et,
+    si vous le connectez, dans un dossier « Weavit » de votre propre Google Drive. Nous ne recevons, ne vendons et
+    n'analysons aucune de vos données. Pas de publicité, pas de mesure d'audience, pas de rapport de plantage.
+  </div>
+
+  <h2>1. Qui est responsable</h2>
+  <p>L'application Android Weavit (<code>app.weavit.ovh</code>) est éditée par paranoramix-tech. Pour toute question
+    sur vos données : <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>.</p>
+
+  <h2>2. Les données que vous créez</h2>
+  <p>Voyages, étapes, récits (stories), traces GPS, photos et vidéos que vous ajoutez. Elles sont enregistrées :</p>
+  <ul>
+    <li><strong>sur votre téléphone</strong>, dans l'espace privé de l'application ;</li>
+    <li><strong>dans votre Google Drive</strong>, si vous le connectez : dossier « Weavit » (photos et vidéos, un fichier
+      <code>trip.json</code> par voyage pour la synchronisation entre vos appareils).</li>
+  </ul>
+  <p>Aucune copie n'est envoyée ailleurs. Vous seul (et les personnes avec qui vous partagez) y avez accès.</p>
+
+  <h2>3. Google Drive et votre compte Google</h2>
+  <p>Weavit demande l'autorisation Google <code>drive.file</code> : elle ne donne accès <strong>qu'aux fichiers créés ou
+    ouverts par Weavit</strong>, pas au reste de votre Drive. Weavit lit l'adresse e-mail et le nom de votre compte
+    (via Drive) pour les afficher dans l'app et retrouver vos fichiers. Aucun jeton n'est conservé : l'accès est
+    redemandé à Google quand il est nécessaire.</p>
+  <p>L'utilisation et le transfert par Weavit des informations reçues des API Google respectent les
+    <a href="https://developers.google.com/terms/api-services-user-data-policy">règles relatives aux données utilisateur
+    des services d'API Google</a>, y compris les exigences d'utilisation limitée (Limited Use).</p>
+
+  <h2>4. Position</h2>
+  <ul>
+    <li><strong>Enregistrement d'un trajet</strong> : la position GPS n'est lue que pendant un enregistrement que vous
+      lancez, avec une notification visible tout du long. Weavit ne demande pas l'accès à la position en arrière-plan.</li>
+    <li><strong>Photos</strong> : Weavit lit la position contenue dans vos photos (EXIF) pour les ranger dans la bonne étape.</li>
+    <li><strong>Carte</strong> : votre position peut être affichée sur la carte ; elle n'est pas enregistrée en dehors d'un trajet.</li>
+  </ul>
+
+  <h2>5. Partage</h2>
+  <ul>
+    <li><strong>Co-propriétaires</strong> : en invitant quelqu'un, Weavit partage avec son adresse e-mail (via Google
+      Drive) un fichier chiffré contenant le voyage. Chaque co-propriétaire écrit dans son propre Drive.</li>
+    <li><strong>Lien de lecture</strong> : le voyage est publié dans votre Drive sous forme chiffrée (AES-GCM). La clé se
+      trouve dans le lien que vous envoyez ; sans lui, le fichier est illisible. Vous pouvez désactiver ou régénérer le
+      lien, et choisir de n'afficher qu'une position approximative.</li>
+  </ul>
+
+  <h2>6. Services tiers contactés par l'application</h2>
+  <p>Pour fonctionner, l'app interroge directement ces services. Ils reçoivent votre adresse IP et le contenu de la
+    requête, selon leurs propres politiques :</p>
+  <table>
+    <tr><th>Service</th><th>Usage</th><th>Ce qui est envoyé</th></tr>
+    <tr><td>Google Drive (Google)</td><td>Stockage et synchronisation</td><td>Vos fichiers Weavit</td></tr>
+    <tr><td>Google Play (Google)</td><td>Abonnement Premium</td><td>Achat et vérification, gérés par Google Play</td></tr>
+    <tr><td>OpenFreeMap</td><td>Fond de carte</td><td>Zone de carte affichée</td></tr>
+    <tr><td>Esri World Imagery</td><td>Vue satellite</td><td>Zone de carte affichée</td></tr>
+    <tr><td>Terrain Tiles (AWS Open Data)</td><td>Relief</td><td>Zone de carte affichée</td></tr>
+    <tr><td>Photon (Komoot)</td><td>Recherche de lieux</td><td>Texte recherché</td></tr>
+    <tr><td>OSRM (FOSSGIS)</td><td>Itinéraires</td><td>Coordonnées des étapes</td></tr>
+  </table>
+
+  <h2>7. Abonnement</h2>
+  <p>Le paiement est entièrement géré par Google Play : Weavit ne voit ni ne conserve vos moyens de paiement. L'état
+    de l'abonnement est vérifié sur votre téléphone.</p>
+
+  <h2>8. Permissions Android</h2>
+  <table>
+    <tr><th>Permission</th><th>Pourquoi</th></tr>
+    <tr><td>Position (précise et approximative), service de premier plan « position »</td><td>Enregistrer un trajet, notification affichée</td></tr>
+    <tr><td>Position des médias</td><td>Lire le lieu de prise de vue de vos photos</td></tr>
+    <tr><td>Notifications</td><td>Suivi d'un trajet, envoi des photos, nouveautés des co-propriétaires</td></tr>
+    <tr><td>Service de premier plan « synchronisation de données »</td><td>Envoyer vos photos dans Google Drive</td></tr>
+    <tr><td>Internet, état du réseau</td><td>Cartes, Drive, itinéraires ; économiser les données mobiles</td></tr>
+    <tr><td>Facturation Google Play</td><td>Abonnement Premium</td></tr>
+  </table>
+  <p>Weavit n'a pas besoin de la permission appareil photo : la prise de vue passe par l'app photo du téléphone.</p>
+
+  <h2 id="suppression">9. Exporter ou supprimer vos données</h2>
+  <ul>
+    <li><strong>Exporter</strong> : Profil → Confidentialité → « Exporter mes données » (archive ZIP).</li>
+    <li><strong>Supprimer</strong> : Profil → Confidentialité → « Supprimer mes données » efface tout de votre
+      téléphone et, si vous le cochez, met le dossier « Weavit » de votre Google Drive à la corbeille.</li>
+    <li>Désinstaller l'app efface aussi les données du téléphone. Vos fichiers Drive restent à vous : supprimez le dossier
+      « Weavit » dans Drive, et retirez l'accès de Weavit sur
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  </ul>
+  <p>Comme Weavit n'a pas de serveur, nous ne détenons aucune donnée à supprimer de notre côté.</p>
+
+  <h2>10. Sécurité</h2>
+  <p>Les échanges passent en HTTPS. Les voyages partagés sont chiffrés (AES-GCM) avant d'être publiés dans Drive.
+    Les données du téléphone sont protégées par l'espace privé de l'app et le chiffrement d'Android.</p>
+
+  <h2>11. Enfants</h2>
+  <p>Weavit s'adresse à un public général et ne cible pas les enfants de moins de 13 ans.</p>
+
+  <h2>12. Vos droits</h2>
+  <p>Selon le RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et d'opposition.
+    Vos données étant chez vous, vous les exercez directement dans l'app (export, modification, suppression). Pour toute
+    question : <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).</p>
+
+  <h2>13. Modifications</h2>
+  <p>Cette politique peut évoluer. La date de version ci-dessus change à chaque mise à jour, et l'app vous
+    préviendra en cas de changement important.</p>
+
+  <footer><a href="conditions.html">Conditions d'utilisation</a> · <a href="./">Weavit</a></footer>
+</main>
+</body>
+</html>

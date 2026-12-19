@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Weavit</title>
+<link rel="icon" href="../logo.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="fr" href="../confidentialite.html">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="./"><img src="../logo.svg" alt="">Weavit</a>
+    <nav class="lang"><a href="../confidentialite.html" hreflang="fr">Français</a></nav>
+  </header>
+  <h1>Privacy policy</h1>
+  <p class="updated">Version 1 · effective 19 December 2026</p>
+
+  <div class="card">
+    <strong>In short:</strong> Weavit has no server and no account. Your trips are stored on your phone and, if you
+    connect it, in a "Weavit" folder of your own Google Drive. We do not receive, sell or analyse any of your data.
+    No ads, no analytics, no crash reporting.
+  </div>
+
+  <h2>1. Who is responsible</h2>
+  <p>The Weavit Android app (<code>app.weavit.ovh</code>) is published by paranoramix-tech. For any question about
+    your data: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>.</p>
+
+  <h2>2. The data you create</h2>
+  <p>Trips, steps, stories, GPS tracks, photos and videos you add. They are stored:</p>
+  <ul>
+    <li><strong>on your phone</strong>, in the app's private storage;</li>
+    <li><strong>in your Google Drive</strong>, if you connect it: "Weavit" folder (photos and videos, one
+      <code>trip.json</code> file per trip to sync your devices).</li>
+  </ul>
+  <p>No copy is sent anywhere else. Only you (and the people you share with) can access it.</p>
+
+  <h2>3. Google Drive and your Google account</h2>
+  <p>Weavit requests the Google <code>drive.file</code> scope: it only grants access to <strong>files created or
+    opened by Weavit</strong>, not the rest of your Drive. Weavit reads your account's email address and name (through
+    Drive) to show them in the app and find your files. No token is stored: access is requested from Google when needed.</p>
+  <p>Weavit's use and transfer of information received from Google APIs adheres to the
+    <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data
+    Policy</a>, including the Limited Use requirements.</p>
+
+  <h2>4. Location</h2>
+  <ul>
+    <li><strong>Recording a route</strong>: GPS location is only read during a recording you start, with a visible
+      notification throughout. Weavit does not request background location access.</li>
+    <li><strong>Photos</strong>: Weavit reads the location stored in your photos (EXIF) to place them in the right step.</li>
+    <li><strong>Map</strong>: your position may be shown on the map; it is not saved outside a recording.</li>
+  </ul>
+
+  <h2>5. Sharing</h2>
+  <ul>
+    <li><strong>Co-owners</strong>: when you invite someone, Weavit shares an encrypted file holding the trip with
+      their email address (through Google Drive). Each co-owner writes to their own Drive.</li>
+    <li><strong>Read-only link</strong>: the trip is published in your Drive in encrypted form (AES-GCM). The key is
+      in the link you send; without it the file is unreadable. You can disable or regenerate the link, and choose to
+      show only an approximate location.</li>
+  </ul>
+
+  <h2>6. Third-party services contacted by the app</h2>
+  <p>To work, the app calls these services directly. They receive your IP address and the request content, under
+    their own policies:</p>
+  <table>
+    <tr><th>Service</th><th>Use</th><th>What is sent</th></tr>
+    <tr><td>Google Drive (Google)</td><td>Storage and sync</td><td>Your Weavit files</td></tr>
+    <tr><td>Google Play (Google)</td><td>Premium subscription</td><td>Purchase and verification, handled by Google Play</td></tr>
+    <tr><td>OpenFreeMap</td><td>Base map</td><td>Map area shown</td></tr>
+    <tr><td>Esri World Imagery</td><td>Satellite view</td><td>Map area shown</td></tr>
+    <tr><td>Terrain Tiles (AWS Open Data)</td><td>Terrain</td><td>Map area shown</td></tr>
+    <tr><td>Photon (Komoot)</td><td>Place search</td><td>Search text</td></tr>
+    <tr><td>OSRM (FOSSGIS)</td><td>Routes</td><td>Step coordinates</td></tr>
+  </table>
+
+  <h2>7. Subscription</h2>
+  <p>Payment is entirely handled by Google Play: Weavit never sees or keeps your payment details. The subscription
+    status is checked on your phone.</p>
+
+  <h2>8. Android permissions</h2>
+  <table>
+    <tr><th>Permission</th><th>Why</th></tr>
+    <tr><td>Location (precise and approximate), "location" foreground service</td><td>Record a route, with a notification</td></tr>
+    <tr><td>Media location</td><td>Read where your photos were taken</td></tr>
+    <tr><td>Notifications</td><td>Route recording, photo upload, co-owner updates</td></tr>
+    <tr><td>"Data sync" foreground service</td><td>Upload your photos to Google Drive</td></tr>
+    <tr><td>Internet, network state</td><td>Maps, Drive, routes; save mobile data</td></tr>
+    <tr><td>Google Play billing</td><td>Premium subscription</td></tr>
+  </table>
+  <p>Weavit does not need the camera permission: photos are taken with the phone's camera app.</p>
+
+  <h2 id="deletion">9. Export or delete your data</h2>
+  <ul>
+    <li><strong>Export</strong>: Profile → Privacy → "Export my data" (ZIP archive).</li>
+    <li><strong>Delete</strong>: Profile → Privacy → "Delete my data" erases everything from your phone and, if you
+      tick it, moves the "Weavit" folder of your Google Drive to the trash.</li>
+    <li>Uninstalling the app also erases its data from the phone. Your Drive files remain yours: delete the "Weavit"
+      folder in Drive, and remove Weavit's access at
+      <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  </ul>
+  <p>As Weavit has no server, we hold no data to delete on our side.</p>
+
+  <h2>10. Security</h2>
+  <p>Traffic uses HTTPS. Shared trips are encrypted (AES-GCM) before being published to Drive. Data on the phone is
+    protected by the app's private storage and Android encryption.</p>
+
+  <h2>11. Children</h2>
+  <p>Weavit is intended for a general audience and does not target children under 13.</p>
+
+  <h2>12. Your rights</h2>
+  <p>Under the GDPR you have the rights of access, rectification, erasure, portability and objection. As your data
+    stays with you, you exercise them directly in the app (export, edit, delete). Any question:
+    <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a>. You may also contact your data protection authority.</p>
+
+  <h2>13. Changes</h2>
+  <p>This policy may change. The version date above changes with each update, and the app will tell you about
+    significant changes.</p>
+
+  <footer><a href="terms.html">Terms of use</a> · <a href="./">Weavit</a></footer>
+</main>
+</body>
+</html>
