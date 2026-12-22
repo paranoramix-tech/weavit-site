@@ -1,5 +1,5 @@
 import { parseLink, importKey, decrypt } from './crypto.js';
-import { openSource, RevokedError, EXAMPLE } from './source.js';
+import { openSource, RevokedError, BusyError, EXAMPLE } from './source.js';
 import { readTrip, placeName } from './trip.js';
 import { PLAY_URL } from './config.js';
 import { T, lang, dates, dayCount } from './texts.js';
@@ -86,6 +86,7 @@ function newSession(link) {
         // Clé fausse ou contenu illisible : réessayer ne servirait à rien.
         const unreadable = error instanceof DOMException || error.message === 'Format inconnu';
         if (unreadable) showNotice(T.invalidTitle, T.invalid);
+        else if (error instanceof BusyError) showNotice(T.networkTitle, T.busy, true);
         else showNotice(T.networkTitle, T.network, true);
       }
       // Sinon : le carnet déjà affiché reste lisible pendant une coupure de réseau.
@@ -118,7 +119,7 @@ function newSession(link) {
   return self;
 }
 
-// Six téléchargements à la fois au plus : le quota de Drive est partagé entre tous les lecteurs.
+// Trois téléchargements à la fois au plus : Google bloque les lectures trop rapprochées.
 const waiting = [];
 let running = 0;
 function queue(task) {
@@ -131,7 +132,7 @@ function queue(task) {
   });
 }
 function next() {
-  while (running < 6 && waiting.length) {
+  while (running < 3 && waiting.length) {
     running++;
     waiting.shift()();
   }

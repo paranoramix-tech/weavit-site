@@ -7,6 +7,30 @@ const DRIVE = 'https://www.googleapis.com/drive/v3/files/';
 /** Le fichier n'existe plus : lien désactivé ou remplacé par le propriétaire. */
 export class RevokedError extends Error {}
 
+/** Google refuse le contenu pour l'instant, alors que la publication existe. */
+export class BusyError extends Error {}
+
+// Google bloque par moments les lectures sans compte depuis une même adresse (réseau mobile, par exemple) :
+// réponse 403 sans en-têtes CORS, que fetch signale comme une coupure. Quelques essais espacés suffisent souvent.
+const RETRY_AFTER_MS = [800, 2000, 4500, 9000];
+
+async function getContent(url) {
+  for (const delay of RETRY_AFTER_MS) {
+    try {
+      return await (await get(url)).arrayBuffer();
+    } catch (error) {
+      if (error instanceof RevokedError) throw error;
+      // Part de hasard : les images refusées ensemble ne repartent pas ensemble.
+      await new Promise((resolve) => setTimeout(resolve, delay * (0.75 + Math.random() / 2)));
+    }
+  }
+  try {
+    return await (await get(url)).arrayBuffer();
+  } catch (error) {
+    throw error instanceof RevokedError || !navigator.onLine ? error : new BusyError();
+  }
+}
+
 async function get(url) {
   const response = await fetch(url, { cache: 'no-store', credentials: 'omit' });
   if (response.status === 404) throw new RevokedError();
@@ -28,6 +52,6 @@ export function openSource(feedId) {
       if (file.trashed) throw new RevokedError();
       return file.version;
     },
-    read: async (id) => (await get(driveUrl(id, 'alt=media'))).arrayBuffer(),
+    read: (id) => getContent(driveUrl(id, 'alt=media')),
   };
 }
