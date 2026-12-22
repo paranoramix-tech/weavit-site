@@ -24,9 +24,10 @@
   <p id="status" aria-live="polite"></p>
   <pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
   <button id="copy" type="button" hidden>Copier</button>
-  <p>Ajoute ensuite cette ligne à <code>premium-offert.txt</code> dans le dépôt <code>weavit-site</code>
-    (sur GitHub : ouvrir le fichier, crayon, coller la ligne, « Commit changes »). Ne mets jamais l'adresse elle-même
-    dans le fichier ni dans le message du commit.</p>
+  <p>Ajoute ensuite cette empreinte dans Cloudflare : Stockage et bases de données › KV › espace
+    <code>weavit-premium-offert</code> › Ajouter une entrée. Clé : l'empreinte. Valeur : un libellé pour t'en souvenir
+    (par exemple « Maman »). La liste reste privée : l'app demande seulement si son propre compte y figure.
+    Pour retirer quelqu'un, supprime son entrée.</p>
 </main>
 <script>
 // Doit rester identique à GiftedAccounts.remoteKey dans l'app : PBKDF2-HMAC-SHA256, 200 000 itérations, 32 octets.
@@ -44,7 +45,7 @@ document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   status.textContent = 'Calcul…'; out.textContent = ''; copy.hidden = true;
   out.textContent = await key(document.getElementById('email').value);
-  status.textContent = 'Empreinte à coller dans premium-offert.txt :'; copy.hidden = false;
+  status.textContent = 'Empreinte à ajouter dans le KV Cloudflare :'; copy.hidden = false;
 });
 copy.addEventListener('click', () => navigator.clipboard.writeText(out.textContent).then(() => { copy.textContent = 'Copié'; }));
 </script>
