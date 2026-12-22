@@ -45,13 +45,56 @@ export function openSource(feedId) {
     const read = async (id) => (await get(`exemple/${encodeURIComponent(id)}.bin`)).arrayBuffer();
     return { version: async () => '1', read };
   }
+  const store = openStore(feedId);
   return {
     /** Version de la publication ; lève RevokedError si elle a été supprimée. */
     async version() {
-      const file = await (await get(driveUrl(feedId, 'fields=version,trashed'))).json();
-      if (file.trashed) throw new RevokedError();
-      return file.version;
+      try {
+        const file = await (await get(driveUrl(feedId, 'fields=version,trashed'))).json();
+        if (file.trashed) throw new RevokedError();
+        return file.version;
+      } catch (error) {
+        if (error instanceof RevokedError) await store.clear();
+        throw error;
+      }
     },
-    read: (id) => getContent(driveUrl(id, 'alt=media')),
+    /** Contenu chiffré ; [version] est donnée pour la publication, seul fichier dont le contenu change. */
+    async read(id, version = '') {
+      const kept = await store.get(id, version);
+      if (kept) return kept;
+      const bytes = await getContent(driveUrl(id, 'alt=media'));
+      await store.put(id, version, bytes);
+      return bytes;
+    },
+  };
+}
+
+/**
+ * Copies gardées dans le navigateur du lecteur, toujours chiffrées : rouvrir un carnet ne relit pas toutes ses
+ * photos chez Google. La publication est vérifiée avant chaque affichage ; un lien désactivé vide ses copies.
+ */
+function openStore(feedId) {
+  const name = `carnet-${feedId}`;
+  const url = (id, version) => `${location.origin}/carnet/copie/${encodeURIComponent(id)}?v=${encodeURIComponent(version)}`;
+  // Navigation privée, stockage plein ou refusé : le carnet se lit sans copies.
+  const attempt = async (task) => {
+    try {
+      return await task();
+    } catch {
+      return undefined;
+    }
+  };
+  return {
+    get: (id, version) => attempt(async () => {
+      const found = await (await caches.open(name)).match(url(id, version));
+      return found?.arrayBuffer();
+    }),
+    put: (id, version, bytes) => attempt(async () => {
+      const cache = await caches.open(name);
+      // Une seule version de la publication est utile.
+      if (version) await cache.delete(url(id, ''), { ignoreSearch: true });
+      await cache.put(url(id, version), new Response(bytes));
+    }),
+    clear: () => attempt(() => caches.delete(name)),
   };
 }
