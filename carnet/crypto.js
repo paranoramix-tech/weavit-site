@@ -6,10 +6,12 @@ const NONCE_BYTES = 12;
 
 /** Lit `#t=<voyage>&o=<publication>&k=<clé>` ; nul si le lien est incomplet. */
 export function parseLink(hash) {
-  const params = new URLSearchParams(hash.replace(/^#/, ''));
-  const [tripId, feedId, key] = ['t', 'o', 'k'].map((name) => params.get(name));
-  if (!tripId || !feedId || !key) return null;
-  if (!/^[\w-]+$/.test(feedId) || !/^[\w-]{43}$/.test(key)) return null;
+  // Certaines messageries écrivent « &amp; », ajoutent un point ou collent le lien suivant : seul le début compte.
+  const params = new URLSearchParams(hash.replace(/^#/, '').replaceAll('&amp;', '&'));
+  const tripId = params.get('t');
+  const feedId = params.get('o');
+  const key = params.get('k')?.match(/^[\w-]{43}/)?.[0];
+  if (!tripId || !feedId || !key || !/^[\w-]+$/.test(feedId)) return null;
   return { tripId, feedId, key };
 }
 
