@@ -1,5 +1,6 @@
 # weavit-premium-offert v1
 # Comptes Google à qui Weavit offre le Premium. Une empreinte par ligne, jamais d'adresse en clair.
-# Calculer l'empreinte d'une adresse : https://paranoramix-tech.github.io/weavit-site/empreinte.html
+# Calculer l'empreinte d'une adresse : https://weavit-site.pages.dev/empreinte.html
 # (ou ouvrir empreinte.html du dépôt dans un navigateur). Les lignes qui commencent par # sont ignorées.
 # Pour retirer un compte, supprimer sa ligne. L'app relit ce fichier au plus toutes les 6 heures.
+fa1d893ff140351b4fc9c1cb19e0cf35c489806bb0d02f45571ff3f88a94f2d0
