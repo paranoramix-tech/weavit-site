@@ -4,6 +4,8 @@ Page fixe, sans serveur ni étape de compilation. Lien : `carnet/#t=<voyage>&o=<
 Tout ce qui suit `#` reste dans le navigateur : ni l'hébergeur ni Google ne reçoivent la clé.
 
 1. La page lit la publication chiffrée dans le Drive du propriétaire (clé API, sans compte).
+   Elle garde dans le navigateur des copies chiffrées de ce qu'elle a lu : Google bloque les lectures trop nombreuses.
+   Drive est interrogé avant chaque affichage ; un lien désactivé vide ses copies à l'ouverture suivante.
 2. Elle la déchiffre (AES-256-GCM, format `WVT1` de `TripCipher` dans weavit-app) et affiche le voyage.
 3. Chaque photo a ses copies chiffrées avec la même clé : `webThumbId` et `webDisplayId` du média.
    Un média sans ces champs n'est pas encore copié : la page dit combien de photos arrivent encore.

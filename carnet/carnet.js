@@ -55,7 +55,7 @@ function newSession(link) {
     async load() {
       const latest = await source.version();
       if (latest === version) return;
-      const text = new TextDecoder().decode(await decrypt(self.key, link.tripId, await source.read(link.feedId)));
+      const text = new TextDecoder().decode(await decrypt(self.key, link.tripId, await source.read(link.feedId, latest)));
       if (session !== self) return;
       version = latest;
       map?.remove();
