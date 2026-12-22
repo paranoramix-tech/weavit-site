@@ -6,6 +6,7 @@ Tout ce qui suit `#` reste dans le navigateur : ni l'hébergeur ni Google ne re�
 1. La page lit la publication chiffrée dans le Drive du propriétaire (clé API, sans compte).
 2. Elle la déchiffre (AES-256-GCM, format `WVT1` de `TripCipher` dans weavit-app) et affiche le voyage.
 3. Chaque photo a ses copies chiffrées avec la même clé : `webThumbId` et `webDisplayId` du média.
+   Un média sans ces champs n'est pas encore copié : la page dit combien de photos arrivent encore.
 4. Publication supprimée (réponse 404) : « Ce carnet n'est plus partagé ». La page revérifie toutes les 5 minutes
    et à chaque retour sur l'onglet, puis efface ce qui était affiché.
 

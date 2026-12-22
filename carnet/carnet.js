@@ -305,6 +305,7 @@ function renderTrip(trip, s) {
         h('p', {}, dates(start, end, true)))),
     h('div', { class: 'intro' },
       facts.length > 0 && h('p', { class: 'facts' }, facts.join(' · ')),
+      trip.pending > 0 && h('p', { class: 'pending', role: 'status' }, T.pending(trip.pending)),
       trip.description && h('p', { class: 'description' }, trip.description)),
     mapBox,
     h('main', { class: 'steps' }, steps,
