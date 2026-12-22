@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Empreinte Premium offert · Weavit</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="brand" href="./"><img src="logo.svg" alt="">Weavit</a>
+  </header>
+  <h1>Empreinte d'un compte Premium offert</h1>
+  <p>Saisis l'adresse du compte Google Drive connecté dans l'app. L'empreinte est calculée dans ton navigateur :
+    l'adresse n'est envoyée nulle part.</p>
+  <form id="f" class="card">
+    <label for="email">Adresse e-mail</label><br>
+    <input id="email" type="email" required autocomplete="off" style="width:100%;font-size:1rem;padding:.5em;margin:.5em 0">
+    <button type="submit">Calculer</button>
+  </form>
+  <p id="status" aria-live="polite"></p>
+  <pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+  <button id="copy" type="button" hidden>Copier</button>
+  <p>Ajoute ensuite cette ligne à <code>premium-offert.txt</code> dans le dépôt <code>weavit-site</code>
+    (sur GitHub : ouvrir le fichier, crayon, coller la ligne, « Commit changes »). Ne mets jamais l'adresse elle-même
+    dans le fichier ni dans le message du commit.</p>
+</main>
+<script>
+// Doit rester identique à GiftedAccounts.remoteKey dans l'app : PBKDF2-HMAC-SHA256, 200 000 itérations, 32 octets.
+const SALT = 'weavit-premium-offert-v1';
+const ITERATIONS = 200000;
+async function key(email) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(email.trim().toLowerCase()), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT), iterations: ITERATIONS }, base, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const out = document.getElementById('out'), status = document.getElementById('status'), copy = document.getElementById('copy');
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  status.textContent = 'Calcul…'; out.textContent = ''; copy.hidden = true;
+  out.textContent = await key(document.getElementById('email').value);
+  status.textContent = 'Empreinte à coller dans premium-offert.txt :'; copy.hidden = false;
+});
+copy.addEventListener('click', () => navigator.clipboard.writeText(out.textContent).then(() => { copy.textContent = 'Copié'; }));
+</script>
+</body>
+</html>
