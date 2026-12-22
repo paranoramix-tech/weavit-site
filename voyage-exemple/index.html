@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self'; connect-src 'self' https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
-<title>Voyage d'exemple · Weavit</title>
+<title>Voyages d'exemple · Weavit</title>
 <link rel="icon" href="../logo.svg">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="page.css">
@@ -15,10 +15,9 @@
 <body>
 <main>
   <header><a class="brand" href="../"><img src="../logo.svg" alt="">Weavit</a></header>
-  <h1>Lisbonne et la côte</h1>
-  <p>Un voyage d'exemple, à ajouter dans le dossier Weavit de votre Google Drive. L'app l'affiche ensuite comme un voyage à vous.</p>
-  <img class="cover" src="photos/16.jpg" alt="Les toits de Lisbonne et le Tage" width="1280" height="853">
-  <p>4 étapes, 6 excursions, 2 récits, 11 photos et une balade GPS. Environ 6 Mo.</p>
+  <h1>Voyages d'exemple</h1>
+  <p>Des voyages complets, à ajouter dans le dossier Weavit de votre Google Drive. L'app les affiche ensuite comme des voyages à vous.</p>
+  <ul id="trips"></ul>
   <div class="card" id="panel" aria-live="polite">
     <p id="message">Chargement…</p>
     <progress id="bar" hidden></progress>
@@ -26,7 +25,7 @@
     <button id="other" class="plain" hidden>Choisir un autre compte</button>
   </div>
   <p class="note">La page ne voit que les fichiers créés par Weavit. Elle ne garde rien une fois fermée.
-    Voyage et récits fictifs, <a href="CREDITS.md">crédits des photos</a>.</p>
+    Voyages et récits fictifs, <a href="CREDITS.md">crédits des photos</a>.</p>
 </main>
 </body>
 </html>
