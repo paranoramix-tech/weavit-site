@@ -11,6 +11,7 @@ export function readTrip(view, tripId) {
   if (!trip) throw new Error('Voyage illisible');
   // Seuls les médias dont la copie chiffrée est déjà en ligne peuvent être montrés.
   const media = values(view.media).filter((m) => m.webThumbId || m.webDisplayId).sort(byDate);
+  const pending = values(view.media).length - media.length;
   const excursions = values(view.excursions).sort(byPosition);
   const stories = values(view.stories).sort(byPosition);
   const steps = values(view.steps).filter((s) => !s.deletedAt).sort(byPosition).map((s) => {
@@ -38,6 +39,7 @@ export function readTrip(view, tripId) {
     steps,
     tracks,
     media,
+    pending,
     looseMedia: media.filter((m) => !stepIds.has(m.stepId)),
     looseStories: stories.filter((s) => !stepIds.has(s.stepId)),
     cover: media.find((m) => m.id === trip.coverMediaId) ?? media.find((m) => m.type !== 'VIDEO') ?? media[0],
