@@ -10,29 +10,48 @@ export class RevokedError extends Error {}
 /** Google refuse le contenu pour l'instant, alors que la publication existe. */
 export class BusyError extends Error {}
 
-// Google bloque par moments les lectures sans compte depuis une même adresse (réseau mobile, par exemple) :
-// réponse 403 sans en-têtes CORS, que fetch signale comme une coupure. Quelques essais espacés suffisent souvent.
-const RETRY_AFTER_MS = [800, 2000, 4500, 9000];
+const TIMEOUT_MS = 30000;
+// Plus court quand le relais peut prendre la suite.
+const FIRST_TIMEOUT_MS = 12000;
+const STORE_TIMEOUT_MS = 2000;
+const RETRY_AFTER_MS = [0, 1500, 4000];
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function getContent(url) {
-  for (const delay of RETRY_AFTER_MS) {
+// Google bloque par moments les lectures sans compte depuis une même adresse (réseau mobile, par exemple) :
+// réponse 403 sans en-têtes CORS, que fetch signale comme une coupure. Après un premier refus, le reste du
+// carnet passe par le relais du site (functions/api/carnet), qui ne voit que du contenu chiffré.
+let refused = false;
+
+async function getContent(id) {
+  if (!refused) {
     try {
-      return await (await get(url)).arrayBuffer();
+      return await (await get(driveUrl(id, 'alt=media'), FIRST_TIMEOUT_MS)).arrayBuffer();
     } catch (error) {
-      if (error instanceof RevokedError) throw error;
-      // Part de hasard : les images refusées ensemble ne repartent pas ensemble.
-      await new Promise((resolve) => setTimeout(resolve, delay * (0.75 + Math.random() / 2)));
+      if (error instanceof RevokedError || !navigator.onLine) throw error;
+      refused = true;
     }
   }
+  for (const delay of RETRY_AFTER_MS) {
+    // Part de hasard : les images refusées ensemble ne repartent pas ensemble.
+    await pause(delay * (0.75 + Math.random() / 2));
+    try {
+      const response = await get(`../api/carnet/${encodeURIComponent(id)}`);
+      if (response.headers.get('X-Carnet')) return await response.arrayBuffer();
+    } catch (error) {
+      if (error instanceof RevokedError) throw error;
+    }
+  }
+  // Relais en panne ou quota du jour atteint : dernier essai chez Google.
+  refused = false;
   try {
-    return await (await get(url)).arrayBuffer();
+    return await (await get(driveUrl(id, 'alt=media'))).arrayBuffer();
   } catch (error) {
     throw error instanceof RevokedError || !navigator.onLine ? error : new BusyError();
   }
 }
 
-async function get(url) {
-  const response = await fetch(url, { cache: 'no-store', credentials: 'omit' });
+async function get(url, timeout = TIMEOUT_MS) {
+  const response = await fetch(url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(timeout) });
   if (response.status === 404) throw new RevokedError();
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response;
@@ -62,7 +81,7 @@ export function openSource(feedId) {
     async read(id, version = '') {
       const kept = await store.get(id, version);
       if (kept) return kept;
-      const bytes = await getContent(driveUrl(id, 'alt=media'));
+      const bytes = await getContent(id);
       await store.put(id, version, bytes);
       return bytes;
     },
@@ -76,10 +95,16 @@ export function openSource(feedId) {
 function openStore(feedId) {
   const name = `carnet-${feedId}`;
   const url = (id, version) => `${location.origin}/carnet/copie/${encodeURIComponent(id)}?v=${encodeURIComponent(version)}`;
-  // Navigation privée, stockage plein ou refusé : le carnet se lit sans copies.
+  // Navigation privée, stockage plein, refusé ou muet : le carnet se lit sans copies.
+  let mute = false;
   const attempt = async (task) => {
+    if (mute) return undefined;
     try {
-      return await task();
+      const late = Symbol('trop long');
+      const result = await Promise.race([task(), pause(STORE_TIMEOUT_MS).then(() => late)]);
+      if (result !== late) return result;
+      mute = true;
+      return undefined;
     } catch {
       return undefined;
     }
