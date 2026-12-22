@@ -4,6 +4,15 @@ import { Drive } from './drive.js';
 const CLIENT_ID = '158301585401-6s07s5cvo9g43eed4e1339u0ps2cp672.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
+
+// Voyages proposés : `voyages/<slug>.json`, fabriqués par outils/voyage_exemple.py.
+const TRIPS = [
+  { slug: 'lisbonne', cover: '16', title: 'Lisbonne et la côte', detail: '12 au 19 avril 2026, en français' },
+  { slug: 'thailande', cover: 'longtail', title: 'Thailand, north to south', detail: '3 au 12 février 2026, en anglais' },
+  { slug: 'ouest-americain', cover: 'buttes', title: 'Red rock road trip', detail: '5 au 15 septembre 2026, en anglais' },
+  { slug: 'reunion', cover: 'cilaos', title: 'La Réunion, du volcan au lagon', detail: '10 au 18 octobre 2026, en français' },
+];
+
 const $ = (id) => document.getElementById(id);
 
 function show(message, action, onAction, { other = false } = {}) {
@@ -54,31 +63,53 @@ function failed(error) {
 
 async function confirmAccount(drive) {
   progress('Lecture du dossier Weavit…', 0, 1);
-  const [email, response] = await Promise.all([drive.account(), fetch('voyage.json')]);
-  if (!response.ok) throw new Error('voyage introuvable sur le site');
-  const example = await response.json();
-  const [existing] = await tripFiles(drive, example.snapshot.tripId);
-  const run = () => install(drive, example, email).catch(failed);
-  if (existing) {
-    show(`Le voyage d’exemple est déjà dans le Drive de ${email}. Le remettre à zéro annule les changements faits dessus dans l’app.`,
-      'Remettre à zéro', run, { other: true });
-  } else {
-    show(`Compte choisi : ${email}`, 'Ajouter le voyage', run, { other: true });
+  const [email, files, ...examples] = await Promise.all([drive.account(), tripFiles(drive), ...TRIPS.map(load)]);
+  TRIPS.forEach((trip, i) => {
+    trip.example = examples[i];
+    trip.installed = files.has(trip.example.snapshot.tripId);
+    trip.box.checked = !trip.installed;
+    trip.note.textContent = trip.installed ? 'Déjà dans ce Drive : cochez pour le remettre à zéro' : trip.detail;
+  });
+  const choose = () => {
+    const chosen = TRIPS.filter((trip) => trip.box.checked);
+    const reset = chosen.some((trip) => trip.installed)
+      ? ' Remettre un voyage à zéro annule les changements faits dessus dans l’app.' : '';
+    const action = chosen.length ? `Envoyer ${chosen.length > 1 ? `les ${chosen.length} voyages` : 'le voyage'}` : null;
+    show(chosen.length ? `Compte choisi : ${email}.${reset}` : `Compte choisi : ${email}. Cochez au moins un voyage.`,
+      action, () => installAll(drive, chosen, email).catch(failed), { other: true });
+  };
+  for (const trip of TRIPS) {
+    trip.box.onchange = choose;
+    trip.box.disabled = false;
   }
+  choose();
 }
 
-/** `trip.json` du voyage, retrouvé comme le fait l'app (GoogleDriveGateway.listTripFiles). */
-async function tripFiles(drive, tripId) {
+async function load({ slug }) {
+  const response = await fetch(`voyages/${slug}.json`);
+  if (!response.ok) throw new Error('voyage introuvable sur le site');
+  return response.json();
+}
+
+/** `trip.json` déjà présents, par voyage ; cherchés comme le fait l'app (GoogleDriveGateway.listTripFiles). */
+async function tripFiles(drive) {
   const files = await drive.list("appProperties has { key='weavitKind' and value='trip' }", 'id,appProperties');
-  return files.filter((f) => f.appProperties?.weavitTripId === tripId);
+  return new Map(files.map((f) => [f.appProperties?.weavitTripId, f.id]));
 }
 
-async function install(drive, { snapshot, uploads, stepFolders }, email) {
+async function installAll(drive, trips, email) {
+  for (const trip of TRIPS) trip.box.disabled = true;
+  for (const trip of trips) await install(drive, trip.example);
+  const names = trips.map((trip) => `« ${trip.title} »`).join(', ');
+  show(`C’est fait : ${names} dans le Drive de ${email}. Dans l’app, connectez ce compte puis touchez « Synchroniser » dans le profil.`);
+}
+
+async function install(drive, { snapshot, uploads, stepFolders }) {
   const { tripId } = snapshot;
   const trip = snapshot.trip[tripId];
   const total = uploads.length * 3 + 1;
   let done = 0;
-  const tick = () => progress(`Envoi vers Google Drive : ${done} fichiers sur ${total}`, done, total);
+  const tick = () => progress(`Envoi de « ${trip.title} » : ${done} fichiers sur ${total}`, done, total);
   tick();
 
   const root = await drive.folder('root', 'Weavit');
@@ -107,9 +138,11 @@ async function install(drive, { snapshot, uploads, stepFolders }, email) {
       const name = `${media.id}/${variant}`;
       if (!sent.has(name)) {
         const response = await fetch(path);
-        if (!response.ok) throw new Error(`photo introuvable sur le site (${path})`);
+        // Cloudflare renvoie la page d'accueil (200) pour un fichier absent : on vérifie aussi le type.
+        const found = response.ok && response.headers.get('Content-Type')?.startsWith('image/');
+        if (!found) throw new Error(`photo introuvable sur le site (${path})`);
         const metadata = {
-          name: fileName(media),
+          name: upload.name,
           mimeType: 'image/jpeg',
           parents: [await folder(media.stepId, variant)],
           appProperties: { weavitExample: tripId, weavitExampleFile: name },
@@ -133,9 +166,9 @@ async function install(drive, { snapshot, uploads, stepFolders }, email) {
   }
   // En dernier : l'app ne voit jamais un voyage à moitié envoyé.
   const content = JSON.stringify(snapshot);
-  const [existing] = await tripFiles(drive, tripId);
+  const existing = (await tripFiles(drive)).get(tripId);
   if (existing) {
-    await drive.replace(existing.id, content);
+    await drive.replace(existing, content);
   } else {
     await drive.create({
       name: 'trip.json',
@@ -144,13 +177,16 @@ async function install(drive, { snapshot, uploads, stepFolders }, email) {
       appProperties: { weavitKind: 'trip', weavitTripId: tripId },
     }, content);
   }
-  show(`C’est fait : « ${trip.title} » est dans le Drive de ${email}. Dans l’app, connectez ce compte puis touchez « Synchroniser » dans le profil.`);
 }
 
-/** Même forme de nom que l'app : `IMG_20260412_114000_ab12cd.jpg`. */
-function fileName(media) {
-  const date = new Date(media.takenAt).toLocaleString('sv-SE', { timeZone: 'Europe/Lisbon' });
-  return `IMG_${date.replace(/[-:]/g, '').replace(' ', '_')}_${media.id.slice(0, 6)}.jpg`;
+for (const trip of TRIPS) {
+  const row = document.createElement('li');
+  row.innerHTML = '<label><input type="checkbox" checked disabled><img alt=""><span><strong></strong><small></small></span></label>';
+  row.querySelector('img').src = `photos/${trip.slug}/${trip.cover}-min.jpg`;
+  row.querySelector('strong').textContent = trip.title;
+  trip.box = row.querySelector('input');
+  trip.note = row.querySelector('small');
+  trip.note.textContent = trip.detail;
+  $('trips').append(row);
 }
-
 welcome();
