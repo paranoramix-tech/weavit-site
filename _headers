@@ -6,3 +6,7 @@
 /carnet/*
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
+
+/voyage-exemple/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
