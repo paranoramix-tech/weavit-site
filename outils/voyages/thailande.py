@@ -52,7 +52,7 @@ def build(photos):
 
     v.story("bangkok", "bangkok", "First days in Bangkok", "palace", 5, [
         text("We landed with a list of twenty temples and saw four of them. It was the right number."),
-        v.image("palace", "The Grand Palace, just after opening"),
+        v.image("palace", "The Grand Palace, already busy at nine"),
         heading("What worked for us"),
         bullets("Temples before ten, air conditioning at noon", "Boats instead of taxis", "Dinner standing up in Chinatown"),
         v.image("storm", "First evening, first storm"),
