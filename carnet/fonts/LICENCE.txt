@@ -1,0 +1,3 @@
+Bricolage Grotesque, Inter et Newsreader sont distribuées sous SIL Open Font License 1.1.
+Texte de la licence : https://openfontlicense.org
+Fichiers réduits aux caractères latins et aux graisses utilisées par la page.
