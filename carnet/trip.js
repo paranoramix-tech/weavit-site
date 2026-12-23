@@ -1,5 +1,7 @@
 // Met en forme la vue publiée par l'app (TripSnapshotCodec.viewOf) pour l'affichage.
 
+import { markPlanned } from './route.js';
+
 const values = (o) => Object.values(o ?? {});
 const byPosition = (a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
 const byDate = (a, b) => (a.takenAt ?? Infinity) - (b.takenAt ?? Infinity) || (a.id < b.id ? -1 : 1);
@@ -15,7 +17,8 @@ export function readTrip(view, tripId) {
   const excursions = values(view.excursions).sort(byPosition);
   const stories = values(view.stories).sort(byPosition);
   const steps = values(view.steps).filter((s) => !s.deletedAt).sort(byPosition).map((s) => {
-    const places = [...(s.destinations ?? [])].sort((a, b) => a.position - b.position).map((d) => d.place);
+    const destinations = [...(s.destinations ?? [])].sort((a, b) => a.position - b.position);
+    const places = destinations.map((d) => d.place);
     const own = excursions.filter((e) => e.stepId === s.id).map((e) => ({
       ...e, media: media.filter((m) => m.excursionId === e.id),
     }));
@@ -23,11 +26,13 @@ export function readTrip(view, tripId) {
     return {
       ...s,
       places,
+      placeModes: destinations.map((d) => d.transportMode),
       excursions: own,
       stories: stories.filter((x) => x.stepId === s.id),
       media: media.filter((m) => m.stepId === s.id && !filed.has(m)),
     };
   });
+  markPlanned(trip, steps);
   const stepIds = new Set(steps.map((s) => s.id));
   const tracks = values(view.tracks).flatMap((t) => t.segments ?? []).map((seg) => {
     const line = [];
@@ -37,6 +42,7 @@ export function readTrip(view, tripId) {
   return {
     ...trip,
     steps,
+    routes: view.routes,
     tracks,
     media,
     pending,
