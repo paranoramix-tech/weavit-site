@@ -1,6 +1,7 @@
 // Met en forme la vue publiée par l'app (TripSnapshotCodec.viewOf) pour l'affichage.
 
 import { markPlanned } from './route.js';
+import { momentsOf } from './moments.js';
 
 const values = (o) => Object.values(o ?? {});
 const byPosition = (a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0);
@@ -33,7 +34,14 @@ export function readTrip(view, tripId) {
     };
   });
   markPlanned(trip, steps);
+  const mediaById = new Map(media.map((m) => [m.id, m]));
+  for (const step of steps) step.moments = momentsOf(step, mediaById, view.tracks);
   const stepIds = new Set(steps.map((s) => s.id));
+  const loose = {
+    excursions: [],
+    stories: stories.filter((s) => !stepIds.has(s.stepId)),
+    media: media.filter((m) => !stepIds.has(m.stepId)),
+  };
   const tracks = values(view.tracks).flatMap((t) => t.segments ?? []).map((seg) => {
     const line = [];
     for (let i = 0; i + 3 < seg.points.length; i += 4) line.push([seg.points[i + 1], seg.points[i]]);
@@ -46,9 +54,8 @@ export function readTrip(view, tripId) {
     tracks,
     media,
     pending,
-    looseMedia: media.filter((m) => !stepIds.has(m.stepId)),
-    looseStories: stories.filter((s) => !stepIds.has(s.stepId)),
+    loose: { ...loose, moments: momentsOf(loose, mediaById) },
     cover: media.find((m) => m.id === trip.coverMediaId) ?? media.find((m) => m.type !== 'VIDEO') ?? media[0],
-    mediaById: new Map(media.map((m) => [m.id, m])),
+    mediaById,
   };
 }

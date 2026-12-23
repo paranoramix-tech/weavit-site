@@ -12,7 +12,9 @@ Tout ce qui suit `#` reste dans le navigateur : ni l'hébergeur ni Google ne re�
    Un média sans ces champs n'est pas encore copié : la page dit combien de photos arrivent encore.
 4. La carte (`route.js`, `map.js`) sépare le réalisé du prévu selon les dates et le statut des excursions, au jour du
    lecteur. `routes` (tracés routés par jambe, polyline) vient de l'app ; sans lui, la ligne est directe.
-5. Publication supprimée (réponse 404) : « Ce carnet n'est plus partagé ». La page revérifie toutes les 5 minutes
+5. Dans chaque étape, `moments.js` range photos, excursions et récits par date : trace GPS ou première photo d'une
+   excursion, première photo d'un récit. Sans heure connue, une excursion compte à midi, heure du lieu.
+6. Publication supprimée (réponse 404) : « Ce carnet n'est plus partagé ». La page revérifie toutes les 5 minutes
    et à chaque retour sur l'onglet, puis efface ce qui était affiché.
 
 - `config.js` : clé API Drive (à limiter à l'API Drive et à l'adresse du site) et adresse Play Store.
