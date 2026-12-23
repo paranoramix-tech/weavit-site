@@ -10,5 +10,5 @@ des examinateurs de Google Play.
 - Recommencer après une coupure n'envoie que ce qui manque. Sur un voyage déjà installé, `trip.json` est remis à zéro.
 - `voyages/<nom>.json` et `photos/<nom>/` : refaits par `python3 outils/voyage_exemple.py <photos> [nom…]`, où
   `<photos>/<nom>/` contient les originaux. Le format est celui de `TripSnapshotCodec` (weavit-app).
-- Ajouter un voyage : `outils/voyages/<nom>.py`, sa trace GPS `<nom>-trace.json` (tirée des chemins
+- Ajouter un voyage : `outils/voyages/<nom>.py`, sa trace GPS `<nom>-trace.json` ou `<nom>-trace-<balade>.json` (tirée des chemins
   d'OpenStreetMap), puis une ligne dans `TRIPS` (`installer.js`) et les crédits des photos.

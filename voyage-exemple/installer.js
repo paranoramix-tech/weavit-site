@@ -11,6 +11,7 @@ const TRIPS = [
   { slug: 'thailande', cover: 'longtail', title: 'Thailand, north to south', detail: '3 au 12 février 2026, en anglais' },
   { slug: 'ouest-americain', cover: 'buttes', title: 'Red rock road trip', detail: '5 au 15 septembre 2026, en anglais' },
   { slug: 'reunion', cover: 'cilaos', title: 'La Réunion, du volcan au lagon', detail: '10 au 18 octobre 2026, en français' },
+  { slug: 'australie', cover: 'apotres-3', title: 'Australie, de Sydney aux Grampians', detail: '7 au 22 mars 2026, en français, 110 photos' },
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -98,6 +99,8 @@ async function tripFiles(drive) {
 }
 
 async function installAll(drive, trips, email) {
+  // Garde l'écran allumé : un gros voyage prend plusieurs minutes.
+  navigator.wakeLock?.request('screen').catch(() => {});
   for (const trip of TRIPS) trip.box.disabled = true;
   for (const trip of trips) await install(drive, trip.example);
   const names = trips.map((trip) => `« ${trip.title} »`).join(', ');
@@ -122,17 +125,12 @@ async function install(drive, { snapshot, uploads, stepFolders }) {
   }
 
   const folders = new Map();
-  const folder = async (stepId, variant) => {
-    const key = `${stepId}/${variant}`;
-    if (!folders.has(key)) {
-      const step = folders.get(stepId) ?? (await drive.folder(tripFolder, stepFolders[stepId]));
-      folders.set(stepId, step);
-      folders.set(key, await drive.folder(step, variant));
-    }
-    return folders.get(key);
-  };
+  // Garde la promesse, pas le résultat : deux photos envoyées ensemble ne créent pas deux fois le même dossier.
+  const once = (key, find) => folders.get(key) ?? folders.set(key, find()).get(key);
+  const folder = (stepId, variant) => once(`${stepId}/${variant}`, async () =>
+    drive.folder(await once(stepId, () => drive.folder(tripFolder, stepFolders[stepId])), variant));
 
-  for (const upload of uploads) {
+  const sendPhoto = async (upload) => {
     const media = snapshot.media[upload.media];
     const send = async (variant, path) => {
       const name = `${media.id}/${variant}`;
@@ -154,10 +152,19 @@ async function install(drive, { snapshot, uploads, stepFolders }) {
       return sent.get(name);
     };
     media.cloudFileId = await send('originals', upload.photo);
-    // Photos de 1280 px : la version d'affichage est identique, mais l'app attend un fichier à elle.
+    // Photos déjà réduites : la version d'affichage est identique, mais l'app attend un fichier à elle.
     media.cloudDisplayId = await send('display', upload.photo);
     media.cloudThumbId = await send('thumbs', upload.thumb);
-  }
+  };
+  // Quelques photos à la fois. Après une erreur, on laisse finir les envois en cours avant de l'annoncer : sinon leur
+  // avancement remplacerait le message et le bouton « Recommencer ».
+  const queue = [...uploads];
+  let failure;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (queue.length && !failure) await sendPhoto(queue.shift()).catch((error) => { failure ??= error; });
+  }));
+  if (failure) throw failure;
+
 
   // Daté de maintenant : en cas de conflit, la fusion de l'app garde la version remise à zéro.
   const now = Date.now();
