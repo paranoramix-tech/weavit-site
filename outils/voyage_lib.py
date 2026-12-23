@@ -9,14 +9,15 @@ from PIL import Image, ImageOps
 
 ROOT = pathlib.Path(__file__).parent
 OUT = ROOT.parent / "voyage-exemple"
-PHOTO_PX = 1280
 THUMB_PX = 400
 
 
 class Voyage:
-    """Un voyage fictif : [year]/[month] et [utc] (décalage horaire) datent tout, [country] complète les lieux."""
+    """Un voyage fictif : [year]/[month] et [utc] (décalage horaire) datent tout, [country] complète les lieux.
+    [photo_px] : largeur maximale des photos."""
 
-    def __init__(self, slug, title, description, *, year, month, utc, country, country_code, photos, prefix=None):
+    def __init__(self, slug, title, description, *, year, month, utc, country, country_code, photos, prefix=None, photo_px=1280):
+        self.photo_px = photo_px
         self.slug, self.title, self.description = slug, title, description
         self.year, self.month, self.zone = year, month, timezone(timedelta(hours=utc))
         self.country, self.country_code, self.source = country, country_code, pathlib.Path(photos) / slug
@@ -60,7 +61,7 @@ class Voyage:
         folder = OUT / "photos" / self.slug
         folder.mkdir(parents=True, exist_ok=True)
         image = ImageOps.exif_transpose(Image.open(self.source / f"{file}.jpg")).convert("RGB")
-        image.thumbnail((PHOTO_PX, PHOTO_PX * 2), Image.LANCZOS)
+        image.thumbnail((self.photo_px, self.photo_px * 2), Image.LANCZOS)
         image.save(folder / f"{file}.jpg", "JPEG", quality=88, progressive=True)
         thumb = image.copy()
         thumb.thumbnail((THUMB_PX, THUMB_PX), Image.LANCZOS)
@@ -75,10 +76,12 @@ class Voyage:
         self.uploads.append({"media": media_id, "name": name, "photo": f"photos/{self.slug}/{file}.jpg",
                              "thumb": f"photos/{self.slug}/{file}-min.jpg"})
 
-    def walk(self, step_key, day, hour, minute, *, spacing=6, speed=1.05, pause_at=None, pause_minutes=12):
-        """Trace GPS à pied le long de <slug>-trace.json : un point tous les [spacing] mètres. Renvoie sa durée en minutes."""
+    def walk(self, step_key, day, hour, minute, *, name=None, spacing=6, speed=1.05, pause_at=None, pause_minutes=12):
+        """Trace GPS à pied le long de <slug>-trace.json (<slug>-trace-<name>.json s'il y en a plusieurs) : un point tous les
+        [spacing] mètres. Renvoie sa durée en minutes."""
+        key = f"trace-{name}" if name else "trace"
         start = clock = self.at(day, hour, minute)
-        line = json.loads((ROOT / "voyages" / f"{self.slug}-trace.json").read_text())
+        line = json.loads((ROOT / "voyages" / f"{self.slug}-{key}.json").read_text())
         points = []
         halt = min(range(1, len(line)), key=lambda i: math.dist(line[i], pause_at)) if pause_at else None
         for i, ((x1, y1), (x2, y2)) in enumerate(zip(line, line[1:])):
@@ -93,8 +96,8 @@ class Voyage:
                 clock += pause_minutes * 60_000
         end = int(clock)
         self.tracks.append({
-            "id": self.uid("trace"), "stepId": self.uid(step_key), "status": "FINISHED", "startedAt": start, "endedAt": end,
-            "segments": [{"id": self.uid("trace/1"), "mode": "FOOT", "startedAt": start, "endedAt": end, "points": points}]})
+            "id": self.uid(key), "stepId": self.uid(step_key), "status": "FINISHED", "startedAt": start, "endedAt": end,
+            "segments": [{"id": self.uid(f"{key}/1"), "mode": "FOOT", "startedAt": start, "endedAt": end, "points": points}]})
         return round((end - start) / 60_000)
 
     def story(self, key, step_key, title, cover, day, blocks):
@@ -125,8 +128,9 @@ class Voyage:
         out.write_text(json.dumps({"snapshot": snapshot, "uploads": self.uploads, "stepFolders": folders},
                                   ensure_ascii=False, separators=(",", ":")))
         size = sum(m["sizeBytes"] for m in self.media) * 2 / 1e6
+        points = sum(len(t["segments"][0]["points"]) // 4 for t in self.tracks)
         print(f"{self.title} : {len(self.steps)} étapes, {len(self.excursions)} excursions, {len(self.stories)} récits, "
-              f"{len(self.uploads)} photos, {len(self.tracks[0]['segments'][0]['points']) // 4} points GPS, {size:.1f} Mo")
+              f"{len(self.uploads)} photos, {points} points GPS, {size:.1f} Mo")
 
 
 def text(value):
