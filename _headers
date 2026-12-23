@@ -10,3 +10,7 @@
 /voyage-exemple/*
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
+
+/rejoindre/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY

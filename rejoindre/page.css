@@ -1,0 +1,9 @@
+main { max-width: 520px; }
+h1 { overflow-wrap: anywhere; }
+.actions { display: grid; gap: 12px; margin: 28px 0; }
+.button { display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 24px; border: 2px solid var(--slate); border-radius: 999px; background: none; color: var(--slate); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.button.main { border-color: var(--mustard); background: var(--mustard); color: var(--ink); }
+.button:focus-visible { outline: 3px solid var(--slate); outline-offset: 2px; }
+.card h2 { margin-top: 0; }
+.card ol { margin: 0 0 20px; padding-left: 22px; }
+.card li + li { margin-top: 8px; }
