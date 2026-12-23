@@ -52,8 +52,16 @@ img { display: block; }
 /* Carte */
 .map { height: 58svh; min-height: 320px; background: var(--mist); }
 .marker { width: 32px; height: 32px; border-radius: 50%; background: #384152; color: #fff; border: 2px solid #fff; font: 700 15px/1 var(--title); text-align: center; box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
-.marker.active { background: var(--mustard); color: var(--on-mustard); z-index: 2; }
+.marker.planned { background: #F6F4EF; color: #384152; border: 2px dashed #384152; }
+.marker.active, .marker.planned.active { background: var(--mustard); color: var(--on-mustard); z-index: 2; }
 .maplibregl-map { font-family: Inter, system-ui, sans-serif; }
+.maplibregl-ctrl-group button.theme { width: auto; height: 40px; padding: 0 14px; font: 600 14px/40px Inter, system-ui, sans-serif; color: #222833; }
+.legend { position: absolute; z-index: 1; left: 10px; bottom: 48px; display: flex; gap: 16px; margin: 0; padding: 7px 14px; list-style: none; background: #fff; color: #222833; border-radius: 4px; font-size: 14px; line-height: 20px; box-shadow: 0 0 0 2px rgb(0 0 0 / .1); pointer-events: none; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend li::before { content: ""; width: 26px; }
+.legend .done::before { height: 4px; border-radius: 4px; background: #E8B10C; box-shadow: 0 0 0 1.5px #222833; }
+.legend .planned::before { border-top: 3px dashed #384152; }
+.tag { display: inline-block; margin-left: 10px; padding: 0 10px; border: 1.5px dashed currentColor; border-radius: 999px; font: 600 14px/24px Inter, system-ui, sans-serif; letter-spacing: 0; vertical-align: middle; color: var(--muted); }
 
 /* Étapes, reliées par le fil du voyage */
 .steps { padding: 44px var(--gutter) 24px; }
@@ -65,6 +73,7 @@ img { display: block; }
 .leg { color: var(--muted); font-size: 15px; padding-bottom: 24px; }
 .step-head { position: relative; margin-bottom: 14px; }
 .number { position: absolute; left: -48px; top: 0; width: 33px; height: 33px; border-radius: 50%; background: #384152; color: #fff; font: 700 16px/33px var(--title); text-align: center; box-shadow: 0 0 0 6px var(--paper); }
+.step.planned .number { background: var(--paper); color: var(--ink); outline: 2px dashed var(--muted); outline-offset: -2px; }
 .step h2, .loose h2 { font-size: 28px; font-weight: 700; }
 .step-head .meta { margin-top: 4px; }
 .step > .description { margin-bottom: 18px; }

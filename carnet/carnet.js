@@ -325,11 +325,11 @@ function renderStep(step, index, trip, s) {
   const mode = index > 0 && T.modes[step.transportFromPrevious];
   const when = dates(step.startDate, step.endDate, false);
   const where = step.title ? names.join(', ') : '';
-  const el = h('section', { class: 'step', id: `etape-${index + 1}` },
+  const el = h('section', { class: step.planned ? 'step planned' : 'step', id: `etape-${index + 1}` },
     mode && h('p', { class: 'leg' }, mode),
     h('div', { class: 'step-head' },
       h('span', { class: 'number', 'aria-hidden': true }, String(index + 1)),
-      h('h2', {}, title),
+      h('h2', {}, title, step.planned && h('span', { class: 'tag' }, T.planned)),
       (when || where) && h('p', { class: 'meta' }, [when, where].filter((x) => x && x !== title).join(' · '))),
     step.description && h('p', { class: 'description' }, step.description),
     gallery(step.media, s),
@@ -345,7 +345,7 @@ function renderExcursion(e, s) {
   const title = e.title || names[0] || activity;
   const meta = [title !== activity && activity, dates(e.date, null, false)].filter(Boolean).join(' · ');
   return h('div', { class: 'excursion' },
-    h('h3', {}, title),
+    h('h3', {}, title, e.planned && h('span', { class: 'tag' }, T.planned)),
     meta && h('p', { class: 'meta' }, meta),
     e.notes && h('p', { class: 'description' }, e.notes),
     gallery(e.media, s));
