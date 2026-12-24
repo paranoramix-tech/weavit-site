@@ -50,3 +50,24 @@ export function momentsOf(step, mediaById, tracks) {
   }
   return moments;
 }
+
+/**
+ * Sépare les récits du reste : `rest` garde les photos et excursions qu'aucun récit ne cite, regroupées comme avant.
+ * Sans récit, rien n'est retiré.
+ */
+export function splitMoments(step, mediaById) {
+  const stories = step.moments.filter((m) => m.story).map((m) => m.story);
+  const blocks = stories.flatMap((story) => story.blocks ?? []);
+  const photos = new Set(blocks.map((b) => mediaById.get(b.media)).filter(Boolean));
+  const outings = new Set(blocks.filter((b) => b.type === 'excursion').map((b) => b.excursion));
+  const rest = [];
+  for (const { excursion, media } of step.moments) {
+    if (excursion && !outings.has(excursion.id)) rest.push({ excursion });
+    const left = (media ?? []).filter((x) => !photos.has(x));
+    if (!left.length) continue;
+    // Deux groupes que seul un récit séparait n'en font plus qu'un.
+    if (rest.at(-1)?.media) rest.at(-1).media.push(...left);
+    else rest.push({ media: left });
+  }
+  return { stories, rest };
+}

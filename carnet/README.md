@@ -14,6 +14,7 @@ Tout ce qui suit `#` reste dans le navigateur : ni l'hébergeur ni Google ne re�
    lecteur. `routes` (tracés routés par jambe, polyline) vient de l'app ; sans lui, la ligne est directe.
 5. Dans chaque étape, `moments.js` range photos, excursions et récits par date : trace GPS ou première photo d'une
    excursion, première photo d'un récit. Sans heure connue, une excursion compte à midi, heure du lieu.
+   Une étape racontée montre ses récits ouverts ; les photos et excursions qu'ils ne citent pas sont repliées dessous.
 6. Publication supprimée (réponse 404) : « Ce carnet n'est plus partagé ». La page revérifie toutes les 5 minutes
    et à chaque retour sur l'onglet, puis efface ce qui était affiché.
 

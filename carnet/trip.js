@@ -57,5 +57,6 @@ export function readTrip(view, tripId) {
     loose: { ...loose, moments: momentsOf(loose, mediaById) },
     cover: media.find((m) => m.id === trip.coverMediaId) ?? media.find((m) => m.type !== 'VIDEO') ?? media[0],
     mediaById,
+    excursionById: new Map(steps.flatMap((s) => s.excursions).map((e) => [e.id, e])),
   };
 }

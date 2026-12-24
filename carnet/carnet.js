@@ -1,12 +1,14 @@
 import { parseLink, importKey, decrypt } from './crypto.js';
 import { openSource, RevokedError, BusyError, EXAMPLE } from './source.js';
 import { readTrip, placeName } from './trip.js';
+import { splitMoments } from './moments.js';
 import { PLAY_URL } from './config.js';
 import { T, lang, dates, dayCount } from './texts.js';
 import { showMap } from './map.js';
 
 const app = document.getElementById('app');
 const CHECK_EVERY_MS = 5 * 60 * 1000;
+const CITED_PHOTOS = 4; // Comme dans l'app (PhotoHighlights.MAX_EXCURSION_PHOTOS).
 document.documentElement.lang = lang;
 
 let session = null;
@@ -189,7 +191,7 @@ function gallery(media, s, all = media) {
   return box;
 }
 
-// --- Fenêtres (photo en grand, excursion, récit) ---
+// --- Fenêtres (photo en grand, excursion) et récits ---
 
 /** Ouvre [dialog] ; le bouton Retour du téléphone ferme la dernière fenêtre ouverte au lieu de quitter le carnet. */
 function openDialog(dialog) {
@@ -252,19 +254,9 @@ function closeButton() {
   return h('button', { class: 'icon close', 'aria-label': T.close, onclick: (e) => e.currentTarget.closest('dialog').close() }, '×');
 }
 
-function openStory(story, trip, s) {
-  const cover = trip.mediaById.get(story.coverMediaId);
-  openDialog(h('dialog', { class: 'story', 'aria-label': story.title },
-    closeButton(),
-    h('article', {},
-      cover && h('div', { class: 'story-cover' }, picture(large(cover), '', s, true)),
-      h('h2', {}, story.title || T.untitled),
-      (story.blocks ?? []).map((b) => storyBlock(b, trip, s)))));
-}
-
 function openExcursion(e, s) {
   const { title, meta } = excursionLabels(e);
-  openDialog(h('dialog', { class: 'story outing', 'aria-label': title },
+  openDialog(h('dialog', { class: 'sheet outing', 'aria-label': title },
     closeButton(),
     h('article', {},
       h('h2', {}, title, e.planned && h('span', { class: 'tag' }, T.planned)),
@@ -273,25 +265,59 @@ function openExcursion(e, s) {
       gallery(e.media, s))));
 }
 
-function storyBlock(b, trip, s) {
+/** Récit ouvert dans la page. Un titre identique à celui de l'étape n'est pas répété. */
+function renderStory(story, stepTitle, trip, s) {
+  const media = storyMedia(story, trip);
+  const title = story.title || (stepTitle ? '' : T.untitled);
+  return h('article', { class: 'story' },
+    title && title !== stepTitle && h('h3', { class: 'story-title' }, title),
+    (story.blocks ?? []).map((b) => storyBlock(b, media, trip, s)));
+}
+
+/** Photos du récit et de ses excursions, dans l'ordre de lecture, pour les parcourir en grand. */
+function storyMedia(story, trip) {
+  const all = (story.blocks ?? []).flatMap((b) => (b.type === 'excursion'
+    ? trip.excursionById.get(b.excursion)?.media ?? []
+    : [trip.mediaById.get(b.media)]));
+  return [...new Set(all.filter(Boolean))];
+}
+
+function storyBlock(b, media, trip, s) {
   switch (b.type) {
-    case 'text': return h('p', {}, b.text);
-    case 'heading': return h('h3', {}, b.text);
-    case 'quote': return h('blockquote', {}, h('p', {}, b.text), b.author && h('cite', {}, b.author));
-    case 'bullets': return h(b.ordered ? 'ol' : 'ul', {}, (b.items ?? []).map((i) => h('li', {}, i)));
+    case 'text': return b.text && h('p', {}, b.text);
+    case 'heading': return b.text && h('h4', {}, b.text);
+    case 'quote': return b.text && h('blockquote', {}, h('p', {}, b.text), b.author && h('cite', {}, b.author));
+    case 'bullets': return h(b.ordered ? 'ol' : 'ul', {}, (b.items ?? []).filter(Boolean).map((i) => h('li', {}, i)));
     case 'image':
     case 'video': {
       const m = trip.mediaById.get(b.media);
       if (!m) return null;
-      const frame = h('div', { class: 'frame' }, picture(large(m), b.caption ?? '', s));
+      const frame = h('button', {
+        class: 'frame', 'aria-label': b.caption || (m.type === 'VIDEO' ? T.video : T.photo(media.indexOf(m) + 1, media.length)),
+        onclick: () => openViewer(media, media.indexOf(m), s),
+      }, picture(large(m), '', s));
       frame.style.setProperty('--ratio', ratio(m));
       const note = [b.caption, b.type === 'video' && T.videoNote].filter(Boolean).join(' · ');
       return h('figure', {}, frame, note && h('figcaption', {}, note));
     }
+    case 'excursion': return storyExcursion(trip.excursionById.get(b.excursion), s);
     case 'location': return h('p', { class: 'place' }, b.name);
     case 'divider': return h('hr');
     default: return null; // Bloc d'une version plus récente de l'app.
   }
+}
+
+/** Excursion citée : ses informations, ses notes et quelques photos ; les suivantes se parcourent en grand. */
+function storyExcursion(e, s) {
+  if (!e) return null;
+  const { title, meta } = excursionLabels(e);
+  return h('section', { class: 'cited' },
+    h('h4', {}, title, e.planned && h('span', { class: 'tag' }, T.planned)),
+    meta && h('p', { class: 'meta' }, meta),
+    e.notes && h('p', {}, e.notes),
+    gallery(e.media.slice(0, CITED_PHOTOS), s, e.media),
+    e.media.length > CITED_PHOTOS && h('button', { class: 'more-photos', onclick: () => openExcursion(e, s) },
+      T.allPhotos(e.media.length)));
 }
 
 // --- Le carnet ---
@@ -327,7 +353,7 @@ function renderTrip(trip, s) {
     h('main', { class: 'steps' }, steps,
       trip.loose.moments.length > 0 && h('section', { class: 'loose' },
         trip.steps.length > 0 && h('h2', {}, T.more),
-        renderMoments(trip.loose, trip, s))),
+        renderMoments(trip.loose, '', trip, s))),
     renderFooter(s)));
 
   return showMap(mapBox, trip, steps);
@@ -346,18 +372,23 @@ function renderStep(step, index, trip, s) {
       h('h2', {}, title, step.planned && h('span', { class: 'tag' }, T.planned)),
       (when || where) && h('p', { class: 'meta' }, [when, where].filter((x) => x && x !== title).join(' · '))),
     step.description && h('p', { class: 'description' }, step.description),
-    renderMoments(step, trip, s));
+    renderMoments(step, title, trip, s));
   el.label = title;
   return el;
 }
 
-/** Photos, excursions et récits de l'étape, dans l'ordre où ils ont été vécus. */
-function renderMoments(step, trip, s) {
-  return step.moments.map((m) => {
-    if (m.story) return storyCard(m.story, trip, s);
-    if (m.excursion) return excursionCard(m.excursion, s);
-    return gallery(m.media, s, step.media);
-  });
+/** Une étape racontée montre ses récits ; ce qu'ils ne citent pas est replié. Sans récit, tout est visible. */
+function renderMoments(step, title, trip, s) {
+  const { stories, rest } = splitMoments(step, trip.mediaById);
+  const others = rest.map((m) => (m.excursion ? excursionCard(m.excursion, s) : gallery(m.media, s, step.media)));
+  if (!stories.length) return others;
+  const photos = rest.reduce((n, m) => n + (m.media ?? m.excursion.media).length, 0);
+  return [
+    ...stories.map((story) => renderStory(story, title, trip, s)),
+    others.length > 0 && h('details', { class: 'rest' },
+      h('summary', {}, h('span', {}, photos ? T.otherPhotos(photos) : T.otherOutings)),
+      others),
+  ];
 }
 
 function excursionLabels(e) {
@@ -378,18 +409,6 @@ function excursionCard(e, s) {
       meta && h('span', { class: 'meta' }, meta),
       e.notes && h('span', { class: cover ? 'excerpt' : 'notes' }, e.notes),
       cover && h('span', { class: 'read' }, T.seeOuting)));
-}
-
-function storyCard(story, trip, s) {
-  const cover = trip.mediaById.get(story.coverMediaId)
-    ?? story.blocks?.map((b) => trip.mediaById.get(b.media)).find(Boolean);
-  const excerpt = story.blocks?.find((b) => b.type === 'text')?.text;
-  return h('button', { class: 'card', onclick: () => openStory(story, trip, s) },
-    cover && picture(thumb(cover), '', s),
-    h('span', { class: 'card-text' },
-      h('strong', {}, story.title || T.untitled),
-      excerpt && h('span', { class: 'excerpt' }, excerpt),
-      h('span', { class: 'read' }, T.read)));
 }
 
 function renderFooter(s) {

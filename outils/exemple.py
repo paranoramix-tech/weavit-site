@@ -92,7 +92,15 @@ view = {
         "description": "Neuf jours entre Lisbonne et l'océan, avec deux sacs et aucun programme après la première étape.",
     }},
     "steps": {s["id"]: s for s in steps},
-    "stories": {"vagues": {
+    "stories": {"tram": {
+        "id": "tram", "stepId": "lisbonne", "title": "Lisbonne", "position": "a",
+        "blocks": [
+            {"id": "1", "type": "heading", "text": "Samedi matin"},
+            {"id": "2", "type": "text", "text": "On a posé les sacs et pris le premier tram, sans regarder où il allait."},
+            {"id": "3", "type": "image", "media": "photo-16", "caption": ""},
+            {"id": "4", "type": "excursion", "excursion": "belem"},
+        ],
+    }, "vagues": {
         "id": "vagues", "stepId": "nazare", "title": "Le jour des grandes vagues", "coverMediaId": "photo-2", "position": "a",
         "blocks": [
             {"id": "1", "type": "text", "text": "On nous avait dit que ce n'était pas la saison. On est montés au phare quand même, pour la vue."},
